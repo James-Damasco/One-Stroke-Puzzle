@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4F7CFF">
+
+    <meta name="author" content="James Damasco" />
+    <meta name="description"
+        content=" is a logic-based brain training game where players must draw a continuous, unbroken line to connect all nodes or trace every line of a shape without lifting the pen or repeating any path." />
+    <meta name="template" content="HTML, CSS, JavaScript" />
+
+    <link rel="stylesheet" href="css/styles.css">
+    <title>ONE STROKE PUZZLE | Fast Engine</title>
+</head>
+
+<body>
+    <div id="app-container">
+        <div class="system-hud">
+            <div class="hud-indicator">
+                <span class="status-dot"></span>
+                <span>O(N) CYCLE ENGINE</span>
+            </div>
+            <div class="hud-indicator">
+                <span>GEN: <strong id="gen-time-display">0.01ms</strong> | FPS: <strong
+                        id="fps-counter">60</strong></span>
+            </div>
+        </div>
+        <header class="header-bar">
+            <div class="logo-group">
+                <div class="logo-badge">⚡</div>
+                <div>
+                    <div class="logo-title">ONE STROKE</div>
+                    <div style="font-size: 0.65rem; font-weight: 800; color: var(--primary);">ULTRA-FAST GENERATOR</div>
+                </div>
+            </div>
+            <div class="top-stats">
+                <div class="stat-chip">🪙 <span id="user-coins">100</span></div>
+                <div class="stat-chip">⭐ <span id="user-stars">0</span></div>
+                <div class="stat-chip">🔥 <span id="user-streak">1</span></div>
+            </div>
+        </header>
+        <nav class="nav-bar">
+            <button class="nav-item active" onclick="app.switchView('home-view')">
+                <span class="icon">🏠</span><span>HOME</span>
+            </button>
+            <button class="nav-item" onclick="app.switchView('levels-view')">
+                <span class="icon">🧩</span><span>LEVELS</span>
+            </button>
+            <button class="nav-item" onclick="app.switchView('stats-view')">
+                <span class="icon">📊</span><span>STATS</span>
+            </button>
+            <button class="nav-item" onclick="app.switchView('settings-view')">
+                <span class="icon">⚙️</span><span>SETTINGS</span>
+            </button>
+        </nav>
+        <main id="home-view" class="view-screen active">
+            <div class="hero-banner">
+                <h1 style="font-size: 2rem; margin-bottom: 4px;">ONE STROKE PUZZLES</h1>
+                <p style="font-size: 0.95rem; font-weight: 700; opacity: 0.9; margin-bottom: 14px;">Tech Stack: HTML,
+                    CSS, JS!</p>
+                <button class="btn btn-yellow btn-lg" onclick="game.startLevel(storage.data.unlockedLevel)">
+                    ▶ PLAY LEVEL <span id="hero-current-lvl">1</span>
+                </button>
+            </div>
+            <div class="xp-card">
+                <div class="xp-header">
+                    <span>LEVEL <span id="player-level">1</span></span>
+                    <span><span id="player-xp">0</span> / <span id="next-xp">100</span> XP</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="xp-bar-fill"></div>
+                </div>
+            </div>
+            <div class="mode-grid">
+                <div class="mode-card" onclick="app.switchView('levels-view')">
+                    <div style="font-size: 2rem;">🗺️</div>
+                    <div style="font-weight: 800;">CAMPAIGN</div>
+                    <div style="font-size: 0.75rem; color: var(--muted);">1000 Levels</div>
+                </div>
+                <div class="mode-card" onclick="game.startMode('endless')">
+                    <div style="font-size: 2rem;">♾️</div>
+                    <div style="font-weight: 800;">INSTANT</div>
+                    <div style="font-size: 0.75rem; color: var(--muted);">Infinite Mode</div>
+                </div>
+            </div>
+        </main>
+        <section id="game-view" class="view-screen">
+            <div class="game-hud">
+                <button class="btn btn-surface btn-icon-only" onclick="app.switchView('levels-view')">←</button>
+                <div class="hud-block">
+                    <span class="hud-label">LEVEL</span>
+                    <span class="hud-val" id="hud-level-num">1</span>
+                </div>
+                <div class="hud-block">
+                    <span class="hud-label">MOVES</span>
+                    <span class="hud-val" id="hud-moves">0</span>
+                </div>
+                <div class="hud-block">
+                    <span class="hud-label">TIME</span>
+                    <span class="hud-val" id="hud-timer">00:00</span>
+                </div>
+                <button class="btn btn-surface btn-icon-only" onclick="app.switchView('settings-view')">⚙️</button>
+            </div>
+            <div class="canvas-container" id="canvas-wrapper">
+                <canvas id="game-canvas"></canvas>
+            </div>
+            <div class="game-controls">
+                <button class="btn btn-cyan" onclick="game.useHint()">💡 HINT (25🪙)</button>
+                <button class="btn btn-yellow" onclick="game.undoMove()">↶ UNDO</button>
+                <button class="btn btn-danger" onclick="game.restartLevel()">↻ RESTART</button>
+            </div>
+        </section>
+        <section id="levels-view" class="view-screen">
+            <h2>SELECT LEVEL</h2>
+            <div class="level-pagination-bar">
+                <button class="btn btn-surface" onclick="app.changeLevelPage(-1)">◀</button>
+                <span style="font-weight: 800; font-size: 0.85rem;" id="page-indicator">Levels 1-50</span>
+                <div class="level-jump-box">
+                    <input type="number" id="jump-input" class="level-input" min="1" max="1000" placeholder="1000">
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem;"
+                        onclick="app.jumpToLevel()">GO</button>
+                </div>
+                <button class="btn btn-surface" onclick="app.changeLevelPage(1)">▶</button>
+            </div>
+            <div class="level-grid" id="level-grid-container"></div>
+        </section>
+        <!-- STATS VIEW -->
+        <section id="stats-view" class="view-screen">
+            <h2>STATISTICS</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px;">
+                <div
+                    style="background: var(--surface); padding: 16px; border-radius: var(--border-radius); text-align: center;">
+                    <div style="font-size: 1.6rem; font-weight: 900; color: var(--primary);" id="stat-solved">0</div>
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--muted);">Puzzles Solved</div>
+                </div>
+                <div
+                    style="background: var(--surface); padding: 16px; border-radius: var(--border-radius); text-align: center;">
+                    <div style="font-size: 1.6rem; font-weight: 900; color: var(--primary);" id="stat-progress">0%</div>
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--muted);">Completion Rate</div>
+                </div>
+            </div>
+        </section>
+        <section id="settings-view" class="view-screen">
+            <h2>SETTINGS</h2>
+            <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 14px;">
+                <div class="xp-card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 800;">Dark Theme</span>
+                    <button class="btn btn-surface" id="theme-toggle-btn" onclick="settings.toggleTheme()">OFF
+                        ☀️</button>
+                </div>
+                <button class="btn btn-danger" onclick="storage.resetAllData()">⚠️ Reset Progress</button>
+            </div>
+        </section>
+    </div>
+    <div class="modal-overlay" id="victory-modal">
+        <div class="modal-card">
+            <h1 style="color: var(--green);">🎉 PUZZLE SOLVED!</h1>
+            <div style="font-size: 2.5rem; margin: 10px 0; color: var(--yellow);">⭐⭐⭐</div>
+            <p style="font-weight: 700; color: var(--muted); margin-bottom: 14px;">
+                Time: <span id="vic-time">00:00</span> | Moves: <span id="vic-moves">0</span>
+            </p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-surface"
+                    onclick="app.closeModal('victory-modal'); app.switchView('levels-view');">Menu</button>
+                <button class="btn btn-green" onclick="app.closeModal('victory-modal'); game.nextLevel();">Next Level
+                    ▶</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
